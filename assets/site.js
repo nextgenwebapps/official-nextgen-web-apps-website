@@ -1,11 +1,29 @@
 (() => {
+  const base = document.documentElement.dataset.base || "";
+
   const loadFragment = async (targetId, path) => {
     const target = document.getElementById(targetId);
     if (!target) return;
     try {
-      const response = await fetch(path, { credentials: "same-origin" });
+      const response = await fetch(`${base}${path}`, { credentials: "same-origin" });
       if (!response.ok) throw new Error(`Could not load ${path}: ${response.status}`);
       target.innerHTML = await response.text();
+      if (base) {
+        target.querySelectorAll("a[href]").forEach((anchor) => {
+          const href = anchor.getAttribute("href");
+          if (
+            href &&
+            !href.startsWith("http") &&
+            !href.startsWith("mailto:") &&
+            !href.startsWith("tel:") &&
+            !href.startsWith("#") &&
+            !href.startsWith("../") &&
+            !href.startsWith("/")
+          ) {
+            anchor.setAttribute("href", `${base}${href}`);
+          }
+        });
+      }
       return target;
     } catch (error) {
       console.error(error);
@@ -14,9 +32,11 @@
   };
 
   const setActiveLink = () => {
-    const current = location.pathname.split("/").pop() || "index.html";
+    const path = location.pathname;
+    const current = path.includes("/products/") ? "products.html" : path.split("/").pop() || "index.html";
     document.querySelectorAll(".primary-nav a").forEach((link) => {
-      if (link.getAttribute("href") === current) {
+      const href = link.getAttribute("href") || "";
+      if (href === current || href.endsWith(`/${current}`)) {
         link.setAttribute("aria-current", "page");
       }
     });
@@ -41,6 +61,28 @@
     });
   };
 
+  const setupProductSearch = () => {
+    const searchInput = document.getElementById("product-search");
+    const grid = document.getElementById("products-grid");
+    const emptyState = document.getElementById("product-empty");
+    if (!searchInput || !grid) return;
+
+    const cards = Array.from(grid.querySelectorAll(".product-card"));
+    const filterProducts = () => {
+      const query = searchInput.value.trim().toLowerCase();
+      let visible = 0;
+      cards.forEach((card) => {
+        const haystack = `${card.dataset.search || ""} ${card.textContent || ""}`.toLowerCase();
+        const match = !query || haystack.includes(query);
+        card.hidden = !match;
+        if (match) visible += 1;
+      });
+      if (emptyState) emptyState.hidden = visible > 0;
+    };
+
+    searchInput.addEventListener("input", filterProducts);
+  };
+
   const setSiteIcon = () => {
     let icon = document.querySelector('link[rel="icon"]');
     if (!icon) {
@@ -61,6 +103,7 @@
   ]).then(() => {
     setActiveLink();
     setupMenu();
+    setupProductSearch();
     document.querySelectorAll("[data-current-year]").forEach((node) => {
       node.textContent = String(new Date().getFullYear());
     });
