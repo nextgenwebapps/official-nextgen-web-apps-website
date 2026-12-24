@@ -330,3 +330,31 @@
     padding: 24px;
   }
 }
+
+
+/* Search icon positioned inside the Mobile Apps search field. */
+.product-search-wrap {
+  position: relative;
+}
+.product-search-input {
+  padding-right: 48px;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.product-search-input::-webkit-search-cancel-button {
+  margin-right: 24px;
+}
+.product-search-icon {
+  position: absolute;
+  right: 17px;
+  top: 50%;
+  width: 19px;
+  height: 19px;
+  transform: translateY(-50%);
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
