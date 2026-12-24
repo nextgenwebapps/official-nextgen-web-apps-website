@@ -358,3 +358,36 @@
   stroke-linejoin: round;
   pointer-events: none;
 }
+
+
+/* Keep the “All Mobile Apps” heading and search field on one horizontal row. */
+#mobile-apps-list .product-toolbar {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: clamp(12px, 3vw, 24px);
+}
+#mobile-apps-list .product-toolbar .section-heading {
+  flex: 0 0 auto;
+}
+#mobile-apps-list .product-search-wrap {
+  flex: 0 1 440px;
+  min-width: 0;
+  max-width: 440px;
+  margin-left: auto;
+}
+@media (max-width: 480px) {
+  #mobile-apps-list .product-toolbar {
+    gap: 10px;
+  }
+  #mobile-apps-list .product-toolbar .section-heading h2 {
+    font-size: clamp(19px, 5vw, 25px);
+    white-space: nowrap;
+  }
+  #mobile-apps-list .product-search-input {
+    padding: 11px 36px 11px 12px;
+    font-size: 12px;
+  }
+  #mobile-apps-list .product-search-wrap {
+    flex: 1 1 0;
+  }
+}
